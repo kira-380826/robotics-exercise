@@ -8,6 +8,10 @@ Servo servoR;
 const int PIN_MOTOR_L = 5;
 const int PIN_MOTOR_R = 4;
 
+// --- 追加: 空車判定用 ---
+const int PIN_IR_FRONT = A5;
+const int EMPTY_THRESHOLD = 300;
+
 // --- 調整用パラメータ（実機で後から変更する部分） ---
 // ベース速度（90が停止。左は大きく、右は小さくすると前進する）
 int baseSpeedL = 143; 
@@ -150,6 +154,29 @@ void turn90Right() {
   delay(500);
 }
 
+// 【追加】180度旋回関数
+void turn180() {
+  setMotors(150, 150); 
+  delay(1060); // 180度回るための時間（90度×2。実機で調整）
+  setMotors(93, 91);
+  delay(100);
+  setMotors(98,88);
+  delay(500);
+}
+
+
+// 【追加】空車判定関数
+bool isEmptySpot() {
+  int val = analogRead(PIN_IR_FRONT);
+  Serial.print("Front IR: ");
+  Serial.println(val);
+  if (val < EMPTY_THRESHOLD) {
+    Serial.println(" -> EMPTY (空車)");
+  } else {
+    Serial.println(" -> OCCUPIED (満車)");
+  }
+  return (val < EMPTY_THRESHOLD);
+}
 
 // ==========================================
 // レイヤ3: 意思決定レイヤ (Decision Making)
@@ -198,8 +225,23 @@ void loop() {
     turn90Right();
     alignToLine();
     
+    // --- 追加: 空車判定からの動作テスト ---
+    delay(500); // 姿勢が安定するまで少し待つ
+    
+    if (isEmptySpot()) {
+      // 空車なら180度反転する（駐車準備の動き）
+      Serial.println("Spot is EMPTY. Turning 180...");
+      delay(500);
+      turn180();
+      alignToLine();
+      Serial.println("Ready to back up!");
+    } else {
+      // 満車なら反転せずに待機
+      Serial.println("Spot is OCCUPIED. Waiting...");
+    }
+
     while(1) {
-      delay(100); // 完全に停止したまま動かない
+      delay(100); // テスト終了。完全に停止したまま動かない
     }
   } else {
     // 交差点でなければライントレースを続ける
