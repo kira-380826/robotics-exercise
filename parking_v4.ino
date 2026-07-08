@@ -148,9 +148,9 @@ void alignToLine() {
     int outR = 91;
   if(abs(error) > 100){
     if(error > 0){
-      outL = 73 + turnSpeed;
+      outL = 93 + turnSpeed;
     }else{
-      outR = 71 + turnSpeed;
+      outR = 91 + turnSpeed;
     }
     setMotors(outL, outR);
     delay(100);
