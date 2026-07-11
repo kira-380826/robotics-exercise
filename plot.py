@@ -20,15 +20,15 @@ def read_data(filename):
                     pass
     return x, y
 
-x1, y1 = read_data('hardware/2431080_data.txt')
+# x1, y1 = read_data('hardware/2431080_data.txt')
 x2, y2 = read_data('hardware/2431026_data.txt')
 
 plt.figure(figsize=(10, 6))
-plt.scatter(x1, y1, label='2431080_data', alpha=0.6)
-plt.scatter(x2, y2, label='2431026_data', alpha=0.6)
+# plt.scatter(x1, y1, label='2431080_data', alpha=0.6)
+plt.scatter(x2, y2, label='sensor data', alpha=0.6)
 plt.title('IR Sensor Value vs Distance')
 plt.xlabel('Distance (mm)')
 plt.ylabel('Sensor ADC Value')
 plt.grid(True)
 plt.legend()
-plt.savefig('C:/Users/細川晃良/.gemini/antigravity/scratch/robotics-exercise/sensor_graph.png')
+plt.savefig('./sensor_graph.png')

@@ -92,6 +92,10 @@ void alignToLine() {
     if (turnSpeed > 30) turnSpeed = 30;
     if (turnSpeed < -30) turnSpeed = -30;
     
+    // ▼：最低速度の保証（モータが摩擦で止まらないギリギリの値を設定する）
+    // if (error >= 5 && turnSpeed < 2) turnSpeed = 2; 
+    // if (error <= -5 && turnSpeed > -2) turnSpeed = -2;
+
     /*
     int outL = 93;
     int outR = 91;
@@ -102,7 +106,7 @@ void alignToLine() {
         outR = 91 + turnSpeed;
       }
      setMotors(outL, outR);
-     delay(100);
+     delay(75);
     }else {//誤差が小さいときは両方の車輪を動かす
       outL = 93 + turnSpeed;
       outR = 91 + turnSpeed;
