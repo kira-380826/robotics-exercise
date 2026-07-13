@@ -385,8 +385,11 @@ void loop() {
       Serial.println(">>> LEAVING SPOT (MOVING FORWARD) <<<");
       setMotors(baseSpeedL, baseSpeedR); // 前進して交差点を探す
       
-      // 交差点(メインライン)を見つけるまで前進し続ける
+      // 交差点(メインライン)を見つけるまで、ライントレースしながら前進する
+      // （※駐車場奥でラインが途切れていても、見つけるまでは直進し、見つけたらトレースを開始します）
       while (isCrossroad() == false) {
+        readLineSensors(); // ← ★ 追加：センサの値を更新しないと検知できません！
+        traceLinePI();
         delay(10);
       }
       
