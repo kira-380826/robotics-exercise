@@ -22,8 +22,9 @@ int baseSpeedR = 31;
 float Kp_align = 0.04;
 //P制御用のゲイン
 float Kp = 0.05; 
-//I制御用のゲイン
-float Ki = 0.01; 
+//I制御用のゲイン(0.01は大きすぎる)
+//float Ki = 0.01; 
+float Ki = 0.001;
 int CROSS_THRESHOLD = 3700; 
 
 int v[6] = {0, 0, 0, 0, 0, 0}; 
@@ -53,7 +54,7 @@ void readLineSensors() {
   int sum = 0;
   for (int i = 0; i < 6; i++) {
     sum += v[i];
-    Serial.println(v[i]);
+    //Serial.println(v[i]);
   }
 /*
   Serial.println(v[2]);
@@ -144,14 +145,17 @@ void alignToLine() {
 // 線が下に来るまで周り続ける
 void turn90Right() {
   setMotors(110, 110); 
-  delay(700); // 最初の線を抜ける
+  //delay(700);
+  delay(300); // ★ 700だと長すぎて90度の線を通り過ぎてしまうため300に変更
   
   while (true) {
     readLineSensors();
-    Serial.println(v[2]);
-    Serial.println(v[3]);
-    if (v[2] > 400 && v[3] > 400) break;
-    delay(5);
+    // Serial.println() は通信に時間がかかり、旋回中にロボットが「盲目」になる原因になるためコメントアウトします
+    // Serial.println(v[2]);
+    // Serial.println(v[3]);
+    
+    //if (v[2] > 400 && v[3] > 400) break;
+    if (v[2] > 400 || v[3] > 400) break; // ★ && から || に変更（同時ではなくどちらか片方が踏んだらOKにする）
   }
   
   setMotors(93, 91);
@@ -164,10 +168,10 @@ void turn90Left() {
   
   while (true) {
     readLineSensors();
-    Serial.println(v[2]);
-    Serial.println(v[3]);
-    if (v[2] > 400 && v[3] > 400) break;
-    delay(10);
+    // Serial.println(v[2]);
+    // Serial.println(v[3]);
+    if (v[2] > 400 || v[3] > 400) break;
+    //if (v[1] > 300 || v[2] > 300 || v[3] > 300 || v[4] > 300) break;
   }
   
   setMotors(93, 91);
@@ -431,6 +435,8 @@ void loop() {
       delay(2000); // 【区切り】動作確認用に2秒停止
       
       // バック計算
+      //プログラム解析結果の式
+      //float D = 0.00163 * spotVal * spotVal -1.79479 * spotVal +578.5;
       float D = 0.00224 * spotVal * spotVal - 2.2585 * spotVal + 654.5;
       float targetDistance = D ;//- 180.0; 
       int backTimeMs = targetDistance * 6.5;
