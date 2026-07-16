@@ -498,6 +498,8 @@ void loop() {
     }
   } else {
     traceLinePI();
+    //もしライントレースでBEATLEが左右に揺れる場合はdelay(10);を挿入
+    //delay(10);
   }
   
   //delay(10);
